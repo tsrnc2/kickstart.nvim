@@ -50,12 +50,14 @@ Do this on the target Arch/Steam Deck machine before merging the revival branch:
 2. Launch the revived configuration in parallel with any existing config using
    `NVIM_APPNAME` rather than overwriting a working setup.
 3. Run `:checkhealth`.
-4. Let Lazy install/synchronize plugins and record any failures.
+4. Let Neovim's built-in package manager restore the plugin revisions and record any failures.
 5. Open representative C++, CMake, shell, YAML, Markdown, and JSON files.
 6. Verify LSP, completion, Treesitter, Telescope, Git signs, clipboard, and
    terminal behavior.
-7. Generate and commit `lazy-lock.json` after the plugin set is known-good.
-8. Only then merge the revival branch into `master`.
+7. Track `nvim-pack-lock.json` after a validated plugin sync and check the restored revisions in a clean app profile.
+8. Merge the revival branch into `master` after target-machine validation.
+
+A Linux x86-64 workspace replay validated Neovim 0.13.0 with the revival configuration. Two clean profiles agreed on the same 19 plugin commits. Mason tools and Treesitter parser artifacts are outside the plugin lockfile and need their own provenance for a full environment replay.
 
 ## Relationship to HA Stack
 
