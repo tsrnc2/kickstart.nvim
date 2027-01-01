@@ -10,9 +10,10 @@ configuration work, but does not own it.
 ## Baseline
 
 - Configuration base: `nvim-lua/kickstart.nvim`
-- Revival upstream baseline: `80743df53d8f7058fc5b60e41f1081d11df9c880`
-  (2026-09-14)
-- Target Neovim stable release at revival: **v0.12.5**
+- Upstream baseline: `33f589f6116566c8d520f34a5528331f51134a4f`
+  (2026-12-21), joined with a real merge so later upstream merges stay small
+- Required Neovim: **v0.13.0** (the current stable release) or newer. Older versions
+  show a message and skip the configuration.
 - GitHub Actions remain intentionally absent from this fork. Validation is local
   unless CI is deliberately reintroduced later.
 
@@ -41,23 +42,44 @@ make CMAKE_BUILD_TYPE=RelWithDebInfo
    - If changing build type or install prefix again, clear `build/` first;
      `make distclean` also clears bundled dependency state.
 
-## First-pass validation
+## Trying it next to an existing setup
 
-Do this on the target Arch/Steam Deck machine before merging the revival branch:
+Nothing here needs to overwrite a working configuration. Neovim keeps the
+configuration, plugins and state of each `NVIM_APPNAME` apart:
 
-1. Confirm `nvim --version` and decide whether the packaged binary or the local
-   source build is the active executable.
-2. Launch the revived configuration in parallel with any existing config using
-   `NVIM_APPNAME` rather than overwriting a working setup.
-3. Run `:checkhealth`.
-4. Let Neovim's built-in package manager restore the plugin revisions and record any failures.
-5. Open representative C++, CMake, shell, YAML, Markdown, and JSON files.
-6. Verify LSP, completion, Treesitter, Telescope, Git signs, clipboard, and
-   terminal behavior.
-7. Track `nvim-pack-lock.json` after a validated plugin sync and check the restored revisions in a clean app profile.
-8. Merge the revival branch into `master` after target-machine validation.
+```sh
+nvim --version    # needs v0.13.0 or newer
+git clone https://github.com/tsrnc2/kickstart.nvim ~/.config/nvim-next
+NVIM_APPNAME=nvim-next nvim
+```
 
-A Linux x86-64 workspace replay validated Neovim 0.13.0 with the revival configuration. Two clean profiles agreed on the same 19 plugin commits. Mason tools and Treesitter parser artifacts are outside the plugin lockfile and need their own provenance for a full environment replay.
+The first start installs the plugin revisions in `nvim-pack-lock.json`. The
+`tree-sitter` command line tool, a C compiler, `make`, `git` and `ripgrep` need
+to be on the `PATH`; `:checkhealth` reports what is missing.
+
+## Going back
+
+The configuration before this revival is commit `1ac1131`. It used lazy.nvim,
+which keeps its plugins in a different directory, so switching back does not
+disturb either set:
+
+```sh
+git -C ~/.config/nvim checkout 1ac1131
+```
+
+To undo only a plugin update, restore `nvim-pack-lock.json` with git and run
+`:packupdate ++offline ++lockfile`.
+
+## Checks on the target machine
+
+These still need the Arch/Steam Deck machine:
+
+1. Confirm which `nvim` is active, the packaged one or the local source build.
+2. Start the configuration with `NVIM_APPNAME` as above and run `:checkhealth`.
+3. Let Mason install the Lua language server and StyLua (`:Mason`).
+4. Open representative C++, CMake, shell, YAML, Markdown and JSON files.
+5. Check LSP, completion, Telescope, Git signs, the system clipboard and the
+   terminal.
 
 ## Relationship to HA Stack
 
